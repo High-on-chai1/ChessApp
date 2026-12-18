@@ -2,6 +2,27 @@
 #we need to implement a graphical board to make it easier to test,
 #two birds with one stone I dont wanna write testing code and then have to code this all anyways
 import pygame
+
+Dragging = False
+Selected_Piece = 0
+Selected_Square = None
+pieceRect = None
+
+
+def get_number_board():
+    """Return the starting board. Positive = White, negative = Black."""
+    return [
+        [-4, -3, -2, -5, -6, -2, -3, -4],
+        [-1, -1, -1, -1, -1, -1, -1, -1],
+        [ 0,  0,  0,  0,  0,  0,  0,  0],
+        [ 0,  0,  0,  0,  0,  0,  0,  0],
+        [ 0,  0,  0,  0,  0,  0,  0,  0],
+        [ 0,  0,  0,  0,  0,  0,  0,  0],
+        [ 1,  1,  1,  1,  1,  1,  1,  1],
+        [ 4,  3,  2,  5,  6,  2,  3,  4],
+    ]
+
+board = get_number_board()
 pygame.init()
 screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
@@ -10,6 +31,40 @@ dt = 0
 pygame.mouse.set_cursor(*pygame.cursors.arrow)
 
 player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+
+White_Pieces =[
+pygame.image.load('PiecePngs/Pawn White 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Bishop White 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Knight White 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Rook White 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Queen White 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/King White 288px.png').convert_alpha()
+]
+
+Black_Pieces =[
+pygame.image.load('PiecePngs/Pawn Black 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Bishop Black 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Knight Black 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Rook Black 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/Queen Black 288px.png').convert_alpha(),
+pygame.image.load('PiecePngs/King Black 288px.png').convert_alpha()
+]
+
+for i in range(len(White_Pieces)):
+    White_Pieces[i] = pygame.transform.smoothscale(White_Pieces[i], (90, 90))
+
+for i in range(len(Black_Pieces)):
+    Black_Pieces[i] = pygame.transform.smoothscale(Black_Pieces[i], (90, 90))
+
+def array2pixel(row, col):
+    """Convert board coordinates to pixel coordinates."""
+    x = 280 + col * 90 
+    y = row * 90
+    return x, y
+
+def CanPieceExist():
+
+    pass
 
 
 WHITE = (240, 217, 181)
@@ -37,20 +92,73 @@ def draw_board():
                 SQUARE_SIZE)
 )
 
+
 while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-    # fill the screen with a color to wipe away anything from last frame
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            mouse_x, mouse_y = pygame.mouse.get_pos()
+            col = (mouse_x - 280) // 90
+            row = mouse_y // 90
+
+            if 0 <= row < 8 and 0 <= col < 8:
+                if board[row][col] != 0:
+                    Selected_Piece = board[row][col]
+                    Selected_Square = (row, col)
+                    if Selected_Piece > 0:
+                        selected_image = White_Pieces[Selected_Piece - 1]
+                    else:
+                        selected_image = Black_Pieces[-Selected_Piece - 1]
+
+                    pieceRect = (
+                        White_Pieces[Selected_Piece - 1].get_rect(center=event.pos)
+                        if Selected_Piece > 0
+                        else Black_Pieces[-Selected_Piece - 1].get_rect(center=event.pos)
+                    )
+
+                    Dragging = True                   
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and Dragging:
+            mouse_x, mouse_y = event.pos
+
+            col = (mouse_x - 280) // 90
+            row = mouse_y // 90
+
+            if 0 <= row < 8 and 0 <= col < 8:
+                board[row][col] = Selected_Piece
+            else:
+                old_row, old_col = Selected_Square
+                board[old_row][old_col] = Selected_Piece
+            Dragging = False
+            Selected_Piece = 0
+        Selected_Square = None
+    #fill the screen with a color to wipe away anything from last frame
+    
     screen.fill((0, 0, 0))
 
-    # flip() the display to put your work on screen
     draw_board()
-    pygame.display.flip()
 
+    for row in range(8):
+        for col in range(8):
+            piece = board[row][col]
+
+            if piece != 0:
+                position = array2pixel(row, col)
+                for i in range(1,7):
+                    if piece == i:
+                        screen.blit(White_Pieces[i-1], position)
+                    elif piece == -i:
+                        screen.blit(Black_Pieces[i-1], position)
+
+
+
+        if event.type == pygame.MOUSEMOTION and Dragging:
+            pieceRect.center = event.pos
+        if Dragging:
+            screen.blit(selected_image, pieceRect)
+    pygame.display.flip()   # flip() the display to put your work on screen
+    dt = clock.tick(60) / 1000  # dt is delta time in seconds since last frame, used for framerate-
     # limits FPS to 60
-    # dt is delta time in seconds since last frame, used for framerate-
     # independent physics.
-    dt = clock.tick(60) / 1000
