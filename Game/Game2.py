@@ -251,7 +251,7 @@ def get_piece_moves(board, position):
     return MOVEMENT_FUNCTIONS[abs(piece) - 1](board, position)
 
 
-def BQ_target_check(board, R, C, color):
+def BQ_target_check(board, R, C, color): #Rook and queen targeting check
     while R < 8 and C < 8 and R >= 0 and C >= 0:
         if board[R][C] == 0:
             continue
@@ -270,7 +270,7 @@ def BQ_target_check(board, R, C, color):
             break
 
 
-def RQ_target_check(board, R, C, color):
+def RQ_target_check(board, R, C, color): #Bishop and queen targeting check
     while R < 8 and C < 8 and R >= 0 and C >= 0: #checks if a rook or queen exists at square R,C
         if board[R][C] == 0:
             continue
@@ -395,3 +395,7 @@ def is_square_targeted(board, coordinates, color):
             
     return Attacked
 
+def is_pinned(board, coordinates, color):
+    if color > 0:
+        
+    pass
