@@ -1,3 +1,5 @@
+#outdated code
+
 def GetNumberBoard():
     BoardNumber = [[0, 0, 0, 0, 0, 0, 0, 0],
                 [0, 0, 0, 0, 0, 0, 0, 0],
