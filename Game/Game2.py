@@ -18,6 +18,12 @@ Important:
 These are pseudo-legal movement generators, not a complete legal chess engine.
 They do not yet enforce king safety, pins, en passant, promotion, or game endings.
 """
+import King
+import Pawn
+import Queen
+import Rook
+import Bishop
+import Knight
 
 def get_number_board():
     """Return the starting board. Positive = White, negative = Black."""
@@ -69,174 +75,15 @@ def find_index(destination_square):
     return [8 - int(rank), ord(file_letter) - ord("A")]
 
 
-def bishop_movement(board, coordinates):
-    row, col = coordinates[:2]
-    piece = board[row][col]
-    moves = []
-
-    for dr, dc in [(-1, -1), (-1, 1), (1, -1), (1, 1)]:
-        new_row, new_col = row + dr, col + dc
-
-        while 0 <= new_row < 8 and 0 <= new_col < 8:
-            target = board[new_row][new_col]
-
-            if target == 0:
-                moves.append([new_row, new_col])
-            elif piece > 0 and target < 0:
-                moves.append([new_row, new_col])
-                break
-            elif piece < 0 and target > 0:
-                moves.append([new_row, new_col])
-                break
-            else:
-                break
-
-            new_row += dr
-            new_col += dc
-
-    return moves
-
-
-def knight_movement(board, coordinates):
-    row, col = coordinates[:2]
-    piece = board[row][col]
-    moves = []
-
-    for dr, dc in [
-        (2, 1), (-2, -1), (1, 2), (-1, -2),
-        (2, -1), (-2, 1), (-1, 2), (1, -2),
-    ]:
-        new_row, new_col = row + dr, col + dc
-
-        if not (0 <= new_row < 8 and 0 <= new_col < 8):
-            continue
-
-        target = board[new_row][new_col]
-        if target == 0 or (piece > 0 and target < 0) or (piece < 0 and target > 0):
-            moves.append([new_row, new_col])
-
-    return moves
-
-
-def pawn_movement(board, coordinates):
-    row, col = coordinates[:2]
-    pawn = board[row][col]
-    moves = []
-
-    # Forward movement and initial two-square move.
-    direction = -1 if pawn > 0 else 1
-    start_row = 6 if pawn > 0 else 1
-    one_step = row + direction
-
-    if 0 <= one_step < 8 and board[one_step][col] == 0:
-        moves.append([one_step, col])
-
-        two_step = row + 2 * direction
-        if row == start_row and board[two_step][col] == 0:
-            moves.append([two_step, col])
-
-    # Diagonal captures.
-    for dc in (-1, 1):
-        new_row, new_col = row + direction, col + dc
-        if 0 <= new_row < 8 and 0 <= new_col < 8:
-            target = board[new_row][new_col]
-            if (pawn > 0 and target < 0) or (pawn < 0 and target > 0):
-                moves.append([new_row, new_col])
-
-    return moves
-
-
-def queen_movement(board, coordinates):
-    row, col = coordinates[:2]
-    piece = board[row][col]
-    moves = []
-
-    directions = [
-        (-1, -1), (-1, 0), (-1, 1),
-        (0, -1),           (0, 1),
-        (1, -1),  (1, 0),  (1, 1),
-    ]
-
-    for dr, dc in directions:
-        new_row, new_col = row + dr, col + dc
-
-        while 0 <= new_row < 8 and 0 <= new_col < 8:
-            target = board[new_row][new_col]
-
-            if target == 0:
-                moves.append([new_row, new_col])
-            elif (piece > 0 and target < 0) or (piece < 0 and target > 0):
-                moves.append([new_row, new_col])
-                break
-            else:
-                break
-
-            new_row += dr
-            new_col += dc
-
-    return moves
-
-
-def rook_movement(board, coordinates):
-    row, col = coordinates[:2]
-    piece = board[row][col]
-    moves = []
-
-    for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
-        new_row, new_col = row + dr, col + dc
-
-        while 0 <= new_row < 8 and 0 <= new_col < 8:
-            target = board[new_row][new_col]
-
-            if target == 0:
-                moves.append([new_row, new_col])
-            elif (piece > 0 and target < 0) or (piece < 0 and target > 0):
-                moves.append([new_row, new_col])
-                break
-            else:
-                break
-
-            new_row += dr
-            new_col += dc
-
-    return moves
-
-
-def king_movement(board, coordinates):
-    """
-    Generate adjacent king moves only.
-
-    Check filtering and castling are deliberately excluded until the
-    attack-detection and special-move systems are implemented.
-    """
-    row, col = coordinates[:2]
-    king = board[row][col]
-    moves = []
-
-    for dr, dc in [
-        (-1, -1), (-1, 0), (-1, 1),
-        (0, -1),           (0, 1),
-        (1, -1),  (1, 0),  (1, 1),
-    ]:
-        new_row, new_col = row + dr, col + dc
-
-        if not (0 <= new_row < 8 and 0 <= new_col < 8):
-            continue
-
-        target = board[new_row][new_col]
-        if target == 0 or (king > 0 and target < 0) or (king < 0 and target > 0):
-            moves.append([new_row, new_col])
-
-    return moves
 
 
 MOVEMENT_FUNCTIONS =[
-    pawn_movement,
-    bishop_movement,
-    knight_movement,
-    rook_movement,
-    queen_movement,
-    king_movement,
+    Pawn.pawn_movement,
+    Bishop.bishop_movement,
+    Knight.knight_movement,
+    Rook.rook_movement,
+    Queen.queen_movement,
+    King.king_movement,
 ]
 
 
@@ -397,5 +244,5 @@ def is_square_targeted(board, coordinates, color):
 
 def is_pinned(board, coordinates, color):
     if color > 0:
-        
+        pass
     pass
