@@ -97,19 +97,24 @@ while running:
     # poll for events
     # pygame.QUIT event means the user clicked X to close your window
     for event in pygame.event.get():
+
         if event.type == pygame.QUIT:
             running = False
+
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse_x, mouse_y = pygame.mouse.get_pos()
             col = (mouse_x - 280) // 90
             row = mouse_y // 90
 
             if 0 <= row < 8 and 0 <= col < 8:
+
                 if board[row][col] != 0:
                     Selected_Piece = board[row][col]
                     Selected_Square = (row, col)
+
                     if Selected_Piece > 0:
                         selected_image = White_Pieces[Selected_Piece - 1]
+
                     else:
                         selected_image = Black_Pieces[-Selected_Piece - 1]
 
@@ -119,23 +124,30 @@ while running:
                         else Black_Pieces[-Selected_Piece - 1].get_rect(center=event.pos)
                     )
 
-                    Dragging = True                   
+                    board[Selected_Square[0]][Selected_Square[1]] = 0
+                    Dragging = True
+                                       
         if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and Dragging:
             mouse_x, mouse_y = event.pos
+            old_row, old_col = Selected_Square
 
-            col = (mouse_x - 280) // 90
+            col = (mouse_x - 280) // 90 
             row = mouse_y // 90
 
             if 0 <= row < 8 and 0 <= col < 8:
+                board[old_row][old_col] = 0
                 board[row][col] = Selected_Piece
+
+
             else:
-                old_row, old_col = Selected_Square
                 board[old_row][old_col] = Selected_Piece
+
             Dragging = False
             Selected_Piece = 0
-        Selected_Square = None
+            Selected_Square = None
+
+
     #fill the screen with a color to wipe away anything from last frame
-    
     screen.fill((0, 0, 0))
 
     draw_board()
@@ -154,10 +166,12 @@ while running:
 
 
 
-        if event.type == pygame.MOUSEMOTION and Dragging:
-            pieceRect.center = event.pos
-        if Dragging:
-            screen.blit(selected_image, pieceRect)
+    if event.type == pygame.MOUSEMOTION and Dragging:
+        pieceRect.center = event.pos
+    if Dragging:
+        screen.blit(selected_image, pieceRect)
+
+        
     pygame.display.flip()   # flip() the display to put your work on screen
     dt = clock.tick(60) / 1000  # dt is delta time in seconds since last frame, used for framerate-
     # limits FPS to 60
