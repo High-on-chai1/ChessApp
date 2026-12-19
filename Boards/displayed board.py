@@ -101,16 +101,16 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            mouse_x, mouse_y = pygame.mouse.get_pos()
-            col = (mouse_x - 280) // 90
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1: #if we hold down/click left mouse button
+            mouse_x, mouse_y = pygame.mouse.get_pos() # get coordinates of mouse click
+            col = (mouse_x - 280) // 90 #convert it to rows and columns on the board
             row = mouse_y // 90
 
             if 0 <= row < 8 and 0 <= col < 8:
 
-                if board[row][col] != 0:
-                    Selected_Piece = board[row][col]
-                    Selected_Square = (row, col)
+                if board[row][col] != 0: #as long as the square we clicked isnt 0 meaning there is a piece on it
+                    Selected_Piece = board[row][col] #this is the piece itself. Based on this I will make it so it makes a check of all the squares the piece can go.
+                    Selected_Square = (row, col) #tuples are immutable, this is the pieces original position
 
                     if Selected_Piece > 0:
                         selected_image = White_Pieces[Selected_Piece - 1]
@@ -123,26 +123,26 @@ while running:
                         if Selected_Piece > 0
                         else Black_Pieces[-Selected_Piece - 1].get_rect(center=event.pos)
                     )
-
+                    
                     board[Selected_Square[0]][Selected_Square[1]] = 0
                     Dragging = True
-                                       
-        if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and Dragging:
-            mouse_x, mouse_y = event.pos
-            old_row, old_col = Selected_Square
 
-            col = (mouse_x - 280) // 90 
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and Dragging: #if left click is released and we are dragging a piece
+            mouse_x, mouse_y = event.pos #records last mouse position when the mouse button is released
+            old_row, old_col = Selected_Square #original row and column from where piece was picked
+
+            col = (mouse_x - 280) // 90  #converting the mouse position into a row and column on the board
             row = mouse_y // 90
 
-            if 0 <= row < 8 and 0 <= col < 8:
-                board[old_row][old_col] = 0
+            if 0 <= row < 8 and 0 <= col < 8: #checking if mouse is within the bounds of the board
+                board[old_row][old_col] = 0   #if so then we place the piece in the new square
                 board[row][col] = Selected_Piece
 
 
             else:
                 board[old_row][old_col] = Selected_Piece
 
-            Dragging = False
+            Dragging = False #resets these variables so they do not persist and cause any future problems
             Selected_Piece = 0
             Selected_Square = None
 
@@ -150,9 +150,9 @@ while running:
     #fill the screen with a color to wipe away anything from last frame
     screen.fill((0, 0, 0))
 
-    draw_board()
+    draw_board() #draws board as it says
 
-    for row in range(8):
+    for row in range(8):  #this places the pieces onto the board based on the array values, we can use this to place pieces in their starting positions
         for col in range(8):
             piece = board[row][col]
 
