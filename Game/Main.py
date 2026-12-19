@@ -144,6 +144,7 @@ while running:
                 if board[row][col] != 0: #as long as the square we clicked isnt 0 meaning there is a piece on it
                     Selected_Piece = board[row][col] #this is the piece itself. Based on this I will make it so it makes a check of all the squares the piece can go.
                     Selected_Square = (row, col) #tuples are immutable, this is the pieces original position
+                    LegalMoves = MOVEMENT_FUNCTIONS[abs(Selected_Piece) - 1](board, Selected_Square) 
 
                     if Selected_Piece > 0:
                         selected_image = White_Pieces[Selected_Piece - 1]
@@ -164,10 +165,10 @@ while running:
             mouse_x, mouse_y = event.pos #records last mouse position when the mouse button is released
             old_row, old_col = Selected_Square #original row and column from where piece was picked
 
+
             col = (mouse_x - 280) // 90  #converting the mouse position into a row and column on the board
             row = mouse_y // 90
-
-            if 0 <= row < 8 and 0 <= col < 8: #checking if mouse is within the bounds of the board
+            if 0 <= row < 8 and 0 <= col < 8 and [row, col] in LegalMoves: #checking if mouse is within the bounds of the board
                 board[old_row][old_col] = 0   #if so then we place the piece in the new square
                 board[row][col] = Selected_Piece
 
@@ -209,3 +210,5 @@ while running:
     dt = clock.tick(60) / 1000  # dt is delta time in seconds since last frame, used for framerate-
     # limits FPS to 60
     # independent physics.
+
+
