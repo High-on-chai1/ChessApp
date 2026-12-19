@@ -1,3 +1,6 @@
+import pygame
+
+
 from PiecesMovement.Bishop import bishop_movement
 from PiecesMovement.King import king_movement
 from PiecesMovement.Knight import knight_movement
@@ -32,7 +35,6 @@ board = get_number_board()
 #core logic of the game is nearly complete we can even play test it slightly, however
 #we need to implement a graphical board to make it easier to test,
 #two birds with one stone I dont wanna write testing code and then have to code this all anyways
-import pygame
 
 Dragging = False
 Selected_Piece = 0
