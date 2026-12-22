@@ -1,4 +1,4 @@
-from Boards.BoardLetters import *
+from Boards.DisplayedBoard import *
 
 def FindIndex(StartSquare):
     LetterBoard = GetLetterBoard()
