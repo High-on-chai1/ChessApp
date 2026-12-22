@@ -1,7 +1,7 @@
-from Boards.DisplayedBoard import *
+from Boards.GetBoards import *
 
 def FindIndex(StartSquare):
-    LetterBoard = GetLetterBoard()
+    LetterBoard = get_letter_board()
     RowCount = 0
     ColCount = 0
     for _ in range(64):
