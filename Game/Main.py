@@ -40,7 +40,7 @@ Dragging = False
 Selected_Piece = 0
 Selected_Square = None
 pieceRect = None
-
+Turn = 1 # Indicates whose turn it is. 1 : White. -1 : Black
 
 def get_number_board():
     """Return the starting board. Positive = White, negative = Black."""
@@ -142,24 +142,27 @@ while running:
             if 0 <= row < 8 and 0 <= col < 8:
 
                 if board[row][col] != 0: #as long as the square we clicked isnt 0 meaning there is a piece on it
+
                     Selected_Piece = board[row][col] #this is the piece itself. Based on this I will make it so it makes a check of all the squares the piece can go.
                     Selected_Square = (row, col) #tuples are immutable, this is the pieces original position
-                    LegalMoves = MOVEMENT_FUNCTIONS[abs(Selected_Piece) - 1](board, Selected_Square) 
 
-                    if Selected_Piece > 0:
-                        selected_image = White_Pieces[Selected_Piece - 1]
+                    if (Selected_Piece < 0 and Turn == -1) or (Selected_Piece > 0 and Turn == 1):
+                        LegalMoves = MOVEMENT_FUNCTIONS[abs(Selected_Piece) - 1](board, Selected_Square) 
 
-                    else:
-                        selected_image = Black_Pieces[-Selected_Piece - 1]
+                        if Selected_Piece > 0:
+                            selected_image = White_Pieces[Selected_Piece - 1]
 
-                    pieceRect = (
-                        White_Pieces[Selected_Piece - 1].get_rect(center=event.pos)
-                        if Selected_Piece > 0
-                        else Black_Pieces[-Selected_Piece - 1].get_rect(center=event.pos)
-                    )
-                    
-                    board[Selected_Square[0]][Selected_Square[1]] = 0
-                    Dragging = True
+                        else:
+                            selected_image = Black_Pieces[-Selected_Piece - 1]
+
+                        pieceRect = (
+                            White_Pieces[Selected_Piece - 1].get_rect(center=event.pos)
+                            if Selected_Piece > 0
+                            else Black_Pieces[-Selected_Piece - 1].get_rect(center=event.pos)
+                        )
+                        
+                        board[Selected_Square[0]][Selected_Square[1]] = 0
+                        Dragging = True
 
         if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and Dragging: #if left click is released and we are dragging a piece
             mouse_x, mouse_y = event.pos #records last mouse position when the mouse button is released
@@ -171,8 +174,7 @@ while running:
             if 0 <= row < 8 and 0 <= col < 8 and [row, col] in LegalMoves: #checking if mouse is within the bounds of the board
                 board[old_row][old_col] = 0   #if so then we place the piece in the new square
                 board[row][col] = Selected_Piece
-
-
+                Turn = Turn * -1
             else:
                 board[old_row][old_col] = Selected_Piece
 
