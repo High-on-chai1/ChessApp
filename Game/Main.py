@@ -125,6 +125,10 @@ def draw_board():
                 SQUARE_SIZE)
 )
 
+font = pygame.font.Font(None, 60)  # None uses default font, 74 is font size
+text_surface = font.render("Hello, Pygame!", True, (255, 255, 255))  # White color  
+text_rect = text_surface.get_rect(center=(1050, 50))  # Centered on screen
+
 
 while running:
     # poll for events
@@ -133,6 +137,7 @@ while running:
 
         if event.type == pygame.QUIT:
             running = False
+
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1: #if we hold down/click left mouse button
             mouse_x, mouse_y = pygame.mouse.get_pos() # get coordinates of mouse click
@@ -185,6 +190,14 @@ while running:
 
     #fill the screen with a color to wipe away anything from last frame
     screen.fill((0, 0, 0))
+
+    pygame.display.set_caption("Text Example")
+    if Turn > 0:
+        Text = font.render("White's Turn", True, (255, 255, 255))
+        screen.blit(Text, (1020, 20))
+    elif Turn < 0:
+        Text = font.render("Black's Turn", True, (255, 255, 255))
+        screen.blit(Text, (1020, 20))    
 
     draw_board() #draws board as it says
 
